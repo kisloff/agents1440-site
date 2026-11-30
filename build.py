@@ -3,7 +3,8 @@
 import html, pathlib, shutil
 
 OUT = pathlib.Path(__file__).parent / "dist"
-DOMAIN = "https://example.com"  # TODO: replace with the real domain
+DOMAIN = "https://agents1440.com"
+EPUB_DOMAIN = "https://epub-read-aloud.agents1440.com"
 
 # Fill these in when the files / checkout exist. Empty => button shows "Coming soon".
 LINKS = {
@@ -180,7 +181,7 @@ def btn(label, url, cls=""):
         return f'<a class="btn {cls}" href="{e(url)}">{e(label)}</a>'
     return f'<span class="btn off" aria-disabled="true">{e(label)} · {{soon}}</span>'
 
-def page(lang, name, title, desc, body):
+def page(lang, name, title, desc, body, site="main"):
     t = T[lang]
     pre = "" if lang == "en" else "../"       # path from this lang's root to site root
     own = t["prefix"]
@@ -188,10 +189,16 @@ def page(lang, name, title, desc, body):
     other_href = (("ru/" if t["other"] == "ru" else "../") + ("" if name == "index" else name + ".html")) if name != "index" else ("ru/" if t["other"] == "ru" else "../")
     if name != "index":
         other_href = ("ru/" if t["other"] == "ru" else "../") + name + ".html"
-    nav = "".join(f'<a href="{h}">{e(l)}</a>' for h, l in zip(
-        ["index.html", "epub-read-aloud.html", "desktop-cleaner.html", "privacy.html"], t["nav"]))
+    sub = "" if lang == "en" else "ru/"
+    if site == "main":
+        items = [("index.html", 0), (EPUB_DOMAIN + "/" + sub, 1), ("desktop-cleaner.html", 2), ("privacy.html", 3)]
+        base = DOMAIN; brand_href = "index.html"
+    else:
+        items = [(DOMAIN + "/" + sub, 0), ("index.html", 1), ("privacy.html", 3)]
+        base = EPUB_DOMAIN; brand_href = DOMAIN + "/" + sub
+    nav = "".join(f'<a href="{h}">{e(t["nav"][i])}</a>' for h, i in items)
     page_path = "" if name == "index" else f"{name}.html"
-    alt_en = f"{DOMAIN}/{page_path}"; alt_ru = f"{DOMAIN}/ru/{page_path}"
+    alt_en = f"{base}/{page_path}"; alt_ru = f"{base}/ru/{page_path}"
     out = f"""<!doctype html>
 <html lang="{t['lang']}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -200,7 +207,7 @@ def page(lang, name, title, desc, body):
 <link rel="stylesheet" href="{pre}style.css">
 <link rel="icon" href="{pre}assets/epub-icon.png">
 </head><body>
-<header><div class="wrap"><a class="brand" href="index.html">{e(t['brand'])}</a><nav>{nav}</nav>
+<header><div class="wrap"><a class="brand" href="{brand_href}">{e(t['brand'])}</a><nav>{nav}</nav>
 <a class="lang" href="{other_href}" hreflang="{t['other']}">{e(t['other_name'])}</a></div></header>
 <main class="wrap">{body.replace('{pre}', pre)}</main>
 <footer><div class="wrap">{e(t['footer'])} · <a href="privacy.html">{e(t['nav'][3])}</a> · {e(t['contact'])}: {e(t['email'])}</div></footer>
@@ -210,21 +217,32 @@ def page(lang, name, title, desc, body):
 def feats(items):
     return '<div class="feats">' + "".join(f'<div class="feat"><b>{e(a)}</b><span>{e(b)}</span></div>' for a, b in items) + "</div>"
 
-def build(lang):
+def build(lang, site):
     t = T[lang]
-    d = OUT / ("" if lang == "en" else "ru"); d.mkdir(parents=True, exist_ok=True)
-    # home
-    home = f"""<h1>{e(t['home_h'])}</h1><p class="lead">{e(t['home_p'])}</p>
+    root = OUT / site
+    d = root / ("" if lang == "en" else "ru"); d.mkdir(parents=True, exist_ok=True)
+    sub = "" if lang == "en" else "ru/"
+    title_sfx = " — Agents1440"
+    pv = f"""<h1>{e(t['privacy_h'])}</h1><p><span class="draft">{e(t['privacy_draft'])}</span></p>
+{''.join(f'<p>{e(p)}</p>' for p in t['privacy_body'])}"""
+    (d / "privacy.html").write_text(page(lang, "privacy", t["privacy_h"] + title_sfx, t["privacy_h"], pv, site))
+    if site == "main":
+        home = f"""<h1>{e(t['home_h'])}</h1><p class="lead">{e(t['home_p'])}</p>
 <div class="cards">
 <div class="card"><span class="plat">{e(t['epub_plat'])}</span><h3>{e(t['epub_name'])}</h3><p>{e(t['epub_card'])}</p>
-<div class="btns"><a class="btn" href="epub-read-aloud.html">{e(t['learn'])}</a></div></div>
+<div class="btns"><a class="btn" href="{EPUB_DOMAIN}/{sub}">{e(t['learn'])}</a></div></div>
 <div class="card"><span class="plat">{e(t['cleaner_plat'])}</span><h3>{e(t['cleaner_name'])}</h3><p>{e(t['cleaner_card'])}</p>
 <div class="btns"><a class="btn" href="desktop-cleaner.html">{e(t['learn'])}</a></div></div></div>"""
-    (d / "index.html").write_text(page(lang, "index", t["home_title"], t["home_p"], home))
-    # epub
-    shots = "".join(f'<img src="{{pre}}assets/{f}" alt="" loading="lazy">' for f in
-                    ["01-listen-epub-books.jpg", "02-choose-app-language.jpg", "03-adjust-listening-pace.jpg"])
-    epub = f"""<div class="hero"><img class="icon" src="{{pre}}assets/epub-icon.png" alt="">
+        (d / "index.html").write_text(page(lang, "index", t["home_title"], t["home_p"], home, site))
+        cl = f"""<h1>{e(t['cleaner_name'])}</h1><p class="lead">{e(t['cleaner_tag'])}</p>
+<div class="btns">{btn(t['buy_cleaner'], LINKS['cleaner_mac'])}</div>
+<h2>{e(t['cleaner_h2'])}</h2>{''.join(f'<p>{e(p)}</p>' for p in t['cleaner_body'])}
+<h2>{e(t['cleaner_feats_h'])}</h2>{feats(t['cleaner_feats'])}<p class="note">{e(t['cleaner_note'])}</p>"""
+        (d / "desktop-cleaner.html").write_text(page(lang, "desktop-cleaner", t['cleaner_name'] + title_sfx, t["cleaner_tag"], cl, site))
+    else:
+        shots = "".join(f'<img src="{{pre}}assets/{f}" alt="" loading="lazy">' for f in
+                        ["01-listen-epub-books.jpg", "02-choose-app-language.jpg", "03-adjust-listening-pace.jpg"])
+        epub = f"""<div class="hero"><img class="icon" src="{{pre}}assets/epub-icon.png" alt="">
 <div><h1 style="margin-top:0">{e(t['epub_name'])}</h1><p class="lead">{e(t['epub_tag'])}</p></div></div>
 <div class="btns">{btn(t['dl_mac'], LINKS['epub_mac'])}{btn(t['dl_android'], LINKS['epub_android'])}</div>
 <h2>{e(t['epub_h2'])}</h2>{''.join(f'<p>{e(p)}</p>' for p in t['epub_body'])}
@@ -232,21 +250,13 @@ def build(lang):
 <h2>{e(t['shots_h'])}</h2><div class="shots">{shots}</div>
 <div class="stores"><b>{e(t['stores_h'])}</b><p class="note">{e(t['stores_p'])}</p>
 <div class="btns">{btn(t['appstore'], LINKS['epub_appstore'], 'ghost')}{btn(t['play'], LINKS['epub_play'], 'ghost')}</div></div>"""
-    (d / "epub-read-aloud.html").write_text(page(lang, "epub-read-aloud", f"{t['epub_name']} — Agents1440", t["epub_tag"], epub))
-    # cleaner
-    cl = f"""<h1>{e(t['cleaner_name'])}</h1><p class="lead">{e(t['cleaner_tag'])}</p>
-<div class="btns">{btn(t['buy_cleaner'], LINKS['cleaner_mac'])}</div>
-<h2>{e(t['cleaner_h2'])}</h2>{''.join(f'<p>{e(p)}</p>' for p in t['cleaner_body'])}
-<h2>{e(t['cleaner_feats_h'])}</h2>{feats(t['cleaner_feats'])}<p class="note">{e(t['cleaner_note'])}</p>"""
-    (d / "desktop-cleaner.html").write_text(page(lang, "desktop-cleaner", f"{t['cleaner_name']} — Agents1440", t["cleaner_tag"], cl))
-    # privacy
-    pv = f"""<h1>{e(t['privacy_h'])}</h1><p><span class="draft">{e(t['privacy_draft'])}</span></p>
-{''.join(f'<p>{e(p)}</p>' for p in t['privacy_body'])}"""
-    (d / "privacy.html").write_text(page(lang, "privacy", f"{t['privacy_h']} — Agents1440", t["privacy_h"], pv))
+        (d / "index.html").write_text(page(lang, "index", t['epub_name'] + title_sfx, t["epub_tag"], epub, site))
 
 if OUT.exists(): shutil.rmtree(OUT)
 OUT.mkdir()
-shutil.copytree(pathlib.Path(__file__).parent / "assets", OUT / "assets")
-(OUT / "style.css").write_text(CSS)
-for l in T: build(l)
+for site in ("main", "epub"):
+    shutil.copytree(pathlib.Path(__file__).parent / "assets", OUT / site / "assets")
+    (OUT / site).mkdir(exist_ok=True)
+    (OUT / site / "style.css").write_text(CSS)
+    for l in T: build(l, site)
 print("built", OUT)
