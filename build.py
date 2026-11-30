@@ -203,6 +203,7 @@ def page(lang, name, title, desc, body, site="main"):
 <html lang="{t['lang']}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(title)}</title><meta name="description" content="{e(desc)}">
+<link rel="canonical" href="{base}/{sub}{page_path}">
 <link rel="alternate" hreflang="en" href="{alt_en}"><link rel="alternate" hreflang="ru" href="{alt_ru}">
 <link rel="stylesheet" href="{pre}style.css">
 <link rel="icon" href="{pre}assets/epub-icon.png">
