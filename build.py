@@ -154,6 +154,7 @@ EXTRA_CSS = """
 .prose section{margin:0}.prose ul{color:var(--mut);padding-left:20px}.prose li{margin:6px 0}
 .prose p{color:var(--mut);margin:0 0 10px}
 .prose .upd{font-size:14px;margin-bottom:8px}
+.brand .logo{width:28px;height:28px;border-radius:7px;border:1px solid var(--line);background:#fff}
 .home{text-align:center;padding:72px 0 0}
 .home .plat{max-width:560px;margin:40px auto 0;text-align:left}
 @media(max-width:820px){.phones img{width:30vw}}
@@ -184,7 +185,7 @@ def shell(lang, site, name, title, desc, body):
 <link rel="stylesheet" href="{pre}style.css">
 <link rel="icon" href="{pre}assets/epub-icon.png">
 </head><body>
-<header class="nav"><div class="wrap nav-in"><a class="brand" href="{brand}"><span class="dot"></span>Agents1440</a>
+<header class="nav"><div class="wrap nav-in"><a class="brand" href="{brand}"><img class="logo" src="{pre}assets/agents1440.png" alt="" width="28" height="28">Agents1440</a>
 <nav>{nav}</nav><a class="lang" href="{other_href}" hreflang="{t['other']}">{e(t['other_name'])}</a></div></header>
 {body.replace('{pre}', pre)}
 <footer class="foot"><div class="wrap"><span>{e(t['footer'])} · <a href="mailto:{EMAIL}">{EMAIL}</a></span><span class="legal">{legal}</span></div></footer>
@@ -245,7 +246,7 @@ OUT.mkdir()
 css = (ROOT / "mockups" / "shared.css").read_text() + EXTRA_CSS
 for site in ("main", "epub"):
     (OUT / site / "assets").mkdir(parents=True)
-    for f in ["epub-icon.png"] + SHOTS:
+    for f in ["epub-icon.png", "agents1440.png"] + SHOTS:
         shutil.copy(ROOT / "assets" / f, OUT / site / "assets" / f)
     (OUT / site / "style.css").write_text(css)
     for l in T: build(l, site)
