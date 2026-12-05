@@ -1,263 +1,248 @@
 #!/usr/bin/env python3
-"""Generates the static site: English at /, Russian at /ru/.  Run: python3 build.py"""
+"""Generates the static site: English at /, Russian at /ru/.  Run: python3 build.py
+
+Two sites share one design (mockups/shared.css):
+  main  -> agents1440.com                 brand page + legal pages
+  epub  -> epub-read-aloud.agents1440.com product page, price, legal pages
+"""
 import html, pathlib, shutil
 
-OUT = pathlib.Path(__file__).parent / "dist"
+ROOT = pathlib.Path(__file__).parent
+OUT = ROOT / "dist"
 DOMAIN = "https://agents1440.com"
 EPUB_DOMAIN = "https://epub-read-aloud.agents1440.com"
+EMAIL = "support@agents1440.com"   # must match Support Email in the Creem profile
+PRICE = "$4.99"
+UPDATED = {"en": "Last updated: December 5, 2026", "ru": "Обновлено: 5 декабря 2026 г."}
 
-# Fill these in when the files / checkout exist. Empty => button shows "Coming soon".
-LINKS = {
-    "epub_mac": "",       # DMG or checkout URL
-    "epub_android": "",   # APK or checkout URL
-    "cleaner_mac": "",    # DMG or checkout URL
-    "epub_appstore": "",  # App Store URL (iPhone/Mac)
-    "epub_play": "",      # Google Play URL
-}
+# No download / store buttons: nothing can be downloaded yet.
 
 T = {
  "en": {
-  "lang": "en", "prefix": "", "other": "ru", "other_name": "Русский",
-  "brand": "Agents1440",
-  "nav": ["Apps", "EPUB Read Aloud", "Desktop Cleaner", "Privacy"],
-  "home_title": "Agents1440 — Mac and Android apps",
+  "lang": "en", "other": "ru", "other_name": "RU", "sub": "",
+  "nav_features": "Features", "nav_pricing": "Pricing", "nav_support": "Support", "nav_apps": "Apps",
+  "legal": [("Privacy Policy", "privacy.html"), ("Terms of Service", "terms.html"), ("Refund Policy", "refund.html")],
+  "contact": "Contact",
+  "home_title": "Agents1440 — EPUB Read Aloud for iPhone",
   "home_h": "Small, quiet apps that do one job well.",
-  "home_p": "Listen to your own books. Free up disk space on your Mac. No accounts, no clutter.",
-  "soon": "Coming soon", "learn": "Learn more",
-  "epub_name": "EPUB Read Aloud",
-  "epub_tag": "Listen to your own EPUB books — on a walk, on the train, between tasks.",
-  "epub_card": "Listen to your own EPUB books while you commute, walk or work out.",
-  "epub_plat": "macOS · Android",
-  "cleaner_name": "Desktop Cleaner",
-  "cleaner_tag": "See exactly what fills your Mac and free it up safely.",
-  "cleaner_card": "See what fills your Mac, and clear caches and old versions safely.",
-  "cleaner_plat": "macOS",
-  "dl_mac": "Download for Mac", "dl_android": "Download APK for Android",
-  "buy_mac": "Get for Mac", "buy_cleaner": "Get Desktop Cleaner",
-  "stores_h": "Also in the stores",
-  "stores_p": "The App Store and Google Play versions are on their way.",
-  "appstore": "App Store", "play": "Google Play",
-  "epub_h2": "Your books, read to you",
-  "epub_body": [
-    "Busy days push reading to the bottom of the list, and by evening you may not want another screen. EPUB Read Aloud lets you listen to your own EPUB books instead.",
-    "A pause doesn't mean losing your place: the app remembers where you stopped. If you lose the thread, rewind a little and settle back into the story.",
-    "Choose a voice and pace that feel right to you. Your book will be there whenever you're ready.",
-  ],
-  "epub_feats_h": "What it does",
-  "epub_feats": [
-    ("Your own books", "Open any DRM-free EPUB from your files. The app keeps its own copy and remembers your place."),
-    ("Follow along", "The current word is highlighted in the read-along text, with the book's pictures and contents beside it."),
-    ("Voice and pace", "Uses the system voices for the book's language. Speed from 0.8× to 2×, three pitch settings."),
-    ("Many languages", "Reads in around 50 languages and dialects, depending on the voices installed on your device."),
-  ],
-  "shots_h": "Screenshots",
-  "cleaner_h2": "Know what's using your disk",
-  "cleaner_body": [
-    "Desktop Cleaner scans your Mac and breaks used space into clear groups, so the numbers add up and you can see what is safe to remove.",
-    "Nothing is deleted until you confirm it, and files go to the Trash first.",
-  ],
-  "cleaner_feats_h": "What it does",
-  "cleaner_feats": [
-    ("Honest totals", "Used space is split into categories that add up to what macOS reports."),
-    ("Rebuildable data", "Caches and build files that apps recreate on their own, and out-of-date versions of apps and tools."),
-    ("Smart Cleanup", "One place to review suggested clean-ups and see the total you can free."),
-    ("Growth tracking", "Optional background tracking shows which folders grow over time."),
-    ("Local AI models", "Finds locally stored AI models and compiled model caches."),
-    ("You stay in control", "Review first, confirm, then move to Trash."),
-  ],
-  "cleaner_note": "Needs Full Disk Access to see every folder. Requires macOS 14 or later.",
-  "privacy_h": "Privacy",
-  "privacy_draft": "Draft — to be reviewed before publishing.",
-  "privacy_body": [
-    "Your books and your files stay on your device. The apps do not upload them.",
-    "TODO: describe exactly what usage statistics are collected (Amplitude), whether they are optional, what the checkout provider receives, and how to contact us.",
-  ],
-  "contact": "Contact", "email": "TODO@example.com",
+  "home_p": "Listen to your own books. No accounts, no subscriptions, no clutter.",
+  "card_name": "EPUB Read Aloud",
+  "card_p": "An iOS app that reads your own EPUB books aloud with text-to-speech, showing the page text and the book's illustrations in sync with the voice.",
+  "card_price": f"{PRICE} · One-time payment · Lifetime access",
+  "learn": "Learn more",
+  "epub_title": "EPUB Read Aloud — iPhone EPUB reader with text-to-speech",
+  "epub_desc": f"EPUB Read Aloud is an iOS app that reads your own EPUB books aloud with text-to-speech, with page text and illustrations shown in sync. {PRICE}, one-time payment.",
+  "h1": "Your EPUB books,<br>read aloud.",
+  "lead": "<b>EPUB Read Aloud</b> is an iOS app that reads your own EPUB books out loud with text-to-speech, while showing the matching page text and the book's own illustrations in sync with the voice.",
+  "price_line": "One-time payment · Lifetime access",
+  "fine": "For iPhone · No subscription · No account",
+  "shot_alts": ["Opening an EPUB from Files, with recent books",
+                "Reading Alice's Adventures in Wonderland: the illustration and the highlighted word follow the voice",
+                "Speech settings: voice, speed and pitch"],
+  "eyebrow": "What it does", "feat_h": "Listen, and see the page you are hearing.",
+  "t1": ("Pages and pictures stay in sync", "As the voice reads, the app shows the current page text with the word being spoken highlighted, and the illustrations embedded in the book appear when you reach them."),
+  "t2": ("Your voice, your pace", "Built-in iOS voices. Speed from 0.8× to 2×, three pitch settings."),
+  "t3": ("It remembers your place", "Pause, close the app, come back tomorrow. The book opens where you stopped."),
+  "t4": ("About 50 languages", "Reads in the language of the book, using the voices installed on your iPhone."),
+  "t5": ("Your books stay on your device", "Open EPUB files you already own from the Files app. The app keeps its own copy on your iPhone and does not upload your books."),
+  "p_eyebrow": "Pricing", "p_h": "Pay once. Keep it for good.",
+  "p_li": ["All features, no subscription, no ads", "Future updates of the app included"],
+  "p_refund": "Not satisfied? See the", "p_refund_link": "Refund Policy",
+  "p_note": "Payments are processed by Creem, our merchant of record. Taxes may be added at checkout.",
   "footer": "© 2026 Agents1440",
+  "pages": {
+   "privacy": ("Privacy Policy", [
+     ("Your books", "EPUB files you open in EPUB Read Aloud are stored on your iPhone. The app does not upload your books, your library or your reading position to our servers."),
+     ("Usage statistics", "The app may collect anonymous usage statistics (for example, which screens are opened) to help us improve it. This never includes the content of your books, and we do not sell this data."),
+     ("Purchases", f"The {PRICE} purchase is processed by Creem, our merchant of record. Creem collects your name, email address and payment details to take payment and send you a receipt. We do not see or store your card details."),
+     ("This website", "This website does not use advertising trackers and does not ask you to create an account."),
+     ("Contact", f"Questions about your data? Write to {EMAIL}."),
+   ]),
+   "terms": ("Terms of Service", [
+     ("The product", f"EPUB Read Aloud (\"the App\") is an iOS app that reads EPUB books aloud using text-to-speech. It is sold by Agents1440 for {PRICE} as a one-time payment that gives you lifetime access to the App and its future updates."),
+     ("Licence", "You get a personal, non-transferable licence to use the App on your own devices. You may not resell, copy or reverse engineer the App."),
+     ("Your content", "You may open only EPUB files that you have the right to use. You are responsible for the books you open. The App does not provide books and does not remove or bypass copy protection."),
+     ("Speech voices", "The App uses the text-to-speech voices installed on your device. Voice availability and quality depend on your iOS version and settings."),
+     ("Payments", "Payments are handled by Creem as merchant of record. Refunds are described in the Refund Policy."),
+     ("Warranty and liability", "The App is provided \"as is\". To the extent permitted by law, we are not liable for indirect or consequential losses, and our total liability is limited to the price you paid."),
+     ("Changes and contact", f"We may update these terms; the date above shows the latest version. Questions: {EMAIL}."),
+   ]),
+   "refund": ("Refund Policy", [
+     ("14-day refund", f"If EPUB Read Aloud is not right for you, ask for a full refund of the {PRICE} within 14 days of purchase. No explanation needed."),
+     ("How to ask", f"Email {EMAIL} from the address you used to buy, or include your order number. We reply within 2 business days."),
+     ("How you get the money", "Refunds go back to the original payment method through Creem. Banks may take 5–10 business days to show it."),
+     ("After 14 days", "Later requests are considered case by case, for example if the App does not work as described and we cannot fix it."),
+   ]),
+  },
  },
  "ru": {
-  "lang": "ru", "prefix": "ru/", "other": "en", "other_name": "English",
-  "brand": "Agents1440",
-  "nav": ["Приложения", "EPUB Read Aloud", "Desktop Cleaner", "Конфиденциальность"],
-  "home_title": "Agents1440 — приложения для Mac и Android",
+  "lang": "ru", "other": "en", "other_name": "EN", "sub": "ru/",
+  "nav_features": "Возможности", "nav_pricing": "Цена", "nav_support": "Поддержка", "nav_apps": "Приложения",
+  "legal": [("Политика конфиденциальности", "privacy.html"), ("Условия использования", "terms.html"), ("Политика возврата", "refund.html")],
+  "contact": "Связаться",
+  "home_title": "Agents1440 — EPUB Read Aloud для iPhone",
   "home_h": "Небольшие тихие приложения, которые хорошо делают одно дело.",
-  "home_p": "Слушайте свои книги. Освобождайте место на Mac. Без аккаунтов и лишнего шума.",
-  "soon": "Скоро", "learn": "Подробнее",
-  "epub_name": "EPUB Read Aloud",
-  "epub_tag": "Слушайте свои EPUB-книги — на прогулке, в дороге, между делами.",
-  "epub_card": "Слушайте свои EPUB-книги в дороге, на прогулке и во время тренировки.",
-  "epub_plat": "macOS · Android",
-  "cleaner_name": "Desktop Cleaner",
-  "cleaner_tag": "Поймите, что занимает место на Mac, и безопасно освободите его.",
-  "cleaner_card": "Покажет, что занимает место на Mac, и безопасно очистит кэши и старые версии.",
-  "cleaner_plat": "macOS",
-  "dl_mac": "Скачать для Mac", "dl_android": "Скачать APK для Android",
-  "buy_mac": "Получить для Mac", "buy_cleaner": "Получить Desktop Cleaner",
-  "stores_h": "Скоро и в магазинах",
-  "stores_p": "Версии для App Store и Google Play уже на подходе.",
-  "appstore": "App Store", "play": "Google Play",
-  "epub_h2": "Ваши книги — вслух",
-  "epub_body": [
-    "Когда день заполнен делами, чтение откладывается на потом, а вечером не всегда хочется смотреть в экран. EPUB Read Aloud читает ваши EPUB-книги вслух.",
-    "Пауза не значит, что придётся искать место заново: приложение запоминает, где вы остановились. Потеряли нить — перемотайте немного назад.",
-    "Подберите голос и темп под себя. Книга подождёт, пока вы будете готовы вернуться.",
-  ],
-  "epub_feats_h": "Что умеет",
-  "epub_feats": [
-    ("Ваши книги", "Открывайте любые EPUB без DRM из файлов. Приложение хранит свою копию и помнит место."),
-    ("Читайте вместе", "Текущее слово подсвечивается в тексте, рядом — иллюстрации книги и оглавление."),
-    ("Голос и темп", "Системные голоса для языка книги. Скорость от 0,8× до 2×, три варианта тона."),
-    ("Много языков", "Около 50 языков и вариантов — по голосам, установленным на устройстве."),
-  ],
-  "shots_h": "Скриншоты",
-  "cleaner_h2": "Знайте, что занимает диск",
-  "cleaner_body": [
-    "Desktop Cleaner сканирует Mac и делит занятое место на понятные группы: цифры сходятся, и видно, что можно удалить без риска.",
-    "Ничего не удаляется без вашего подтверждения, а файлы сначала попадают в Корзину.",
-  ],
-  "cleaner_feats_h": "Что умеет",
-  "cleaner_feats": [
-    ("Честные итоги", "Занятое место делится на категории, которые в сумме дают то, что показывает macOS."),
-    ("Восстанавливаемое", "Кэши и файлы сборки, которые приложения создадут заново, и устаревшие версии программ и инструментов."),
-    ("Умная очистка", "Одно место, где видны рекомендации и общий объём, который можно освободить."),
-    ("Рост папок", "Необязательное фоновое отслеживание показывает, какие папки растут."),
-    ("Локальные ИИ-модели", "Находит локальные ИИ-модели и кэши скомпилированных моделей."),
-    ("Вы за рулём", "Сначала просмотр, затем подтверждение, затем перенос в Корзину."),
-  ],
-  "cleaner_note": "Для просмотра всех папок нужен Полный доступ к диску. Требуется macOS 14 или новее.",
-  "privacy_h": "Конфиденциальность",
-  "privacy_draft": "Черновик — перед публикацией нужно проверить.",
-  "privacy_body": [
-    "Ваши книги и файлы остаются на вашем устройстве. Приложения их не загружают.",
-    "TODO: описать, какая статистика использования собирается (Amplitude), необязательна ли она, что получает платёжный сервис и как с нами связаться.",
-  ],
-  "contact": "Связаться", "email": "TODO@example.com",
+  "home_p": "Слушайте свои книги. Без аккаунтов, подписок и лишнего шума.",
+  "card_name": "EPUB Read Aloud",
+  "card_p": "iOS-приложение, которое читает ваши EPUB-книги вслух (TTS) и показывает текст страницы и иллюстрации книги синхронно с голосом.",
+  "card_price": f"{PRICE} · Разовый платёж · Доступ навсегда",
+  "learn": "Подробнее",
+  "epub_title": "EPUB Read Aloud — читалка EPUB для iPhone с озвучкой текста",
+  "epub_desc": f"EPUB Read Aloud — iOS-приложение, которое читает ваши EPUB-книги вслух; текст страницы и иллюстрации показываются синхронно. {PRICE}, разовый платёж.",
+  "h1": "Ваши EPUB-книги —<br>вслух.",
+  "lead": "<b>EPUB Read Aloud</b> — iOS-приложение, которое читает ваши EPUB-книги вслух (text-to-speech) и показывает текст страницы и иллюстрации книги синхронно с голосом.",
+  "price_line": "Разовый платёж · Доступ навсегда",
+  "fine": "Для iPhone · Без подписки · Без аккаунта",
+  "shot_alts": ["Открытие EPUB из «Файлов», недавние книги",
+                "Чтение «Алисы в Стране чудес»: иллюстрация и подсвеченное слово идут за голосом",
+                "Настройки речи: голос, скорость и тон"],
+  "eyebrow": "Что умеет", "feat_h": "Слушайте и видите страницу, которую слышите.",
+  "t1": ("Страницы и картинки синхронно", "Пока звучит голос, приложение показывает текст текущей страницы с подсветкой произносимого слова, а иллюстрации из книги появляются, когда чтение до них доходит."),
+  "t2": ("Ваш голос, ваш темп", "Встроенные голоса iOS. Скорость от 0,8× до 2×, три варианта тона."),
+  "t3": ("Помнит место", "Пауза, закрыли приложение, вернулись завтра — книга откроется там, где вы остановились."),
+  "t4": ("Около 50 языков", "Читает на языке книги голосами, установленными на вашем iPhone."),
+  "t5": ("Книги остаются у вас", "Открывайте EPUB-файлы, которыми вы уже владеете, из приложения «Файлы». Приложение хранит свою копию на iPhone и не загружает ваши книги."),
+  "p_eyebrow": "Цена", "p_h": "Платите один раз. Пользуйтесь всегда.",
+  "p_li": ["Все функции, без подписки и рекламы", "Будущие обновления приложения включены"],
+  "p_refund": "Не подошло? См.", "p_refund_link": "Политику возврата",
+  "p_note": "Платёж обрабатывает Creem — наш продавец-посредник (merchant of record). При оплате могут добавиться налоги.",
   "footer": "© 2026 Agents1440",
+  "pages": {
+   "privacy": ("Политика конфиденциальности", [
+     ("Ваши книги", "EPUB-файлы, которые вы открываете в EPUB Read Aloud, хранятся на вашем iPhone. Приложение не загружает книги, библиотеку и позицию чтения на наши серверы."),
+     ("Статистика использования", "Приложение может собирать анонимную статистику использования (например, какие экраны открывались), чтобы мы могли его улучшать. Содержимое ваших книг в неё не входит, и мы не продаём эти данные."),
+     ("Покупки", f"Покупку за {PRICE} обрабатывает Creem — наш продавец-посредник. Creem получает ваше имя, email и платёжные данные, чтобы принять платёж и выслать чек. Данные карты мы не видим и не храним."),
+     ("Этот сайт", "Сайт не использует рекламные трекеры и не просит создавать аккаунт."),
+     ("Связь", f"Вопросы о ваших данных — пишите на {EMAIL}."),
+   ]),
+   "terms": ("Условия использования", [
+     ("Продукт", f"EPUB Read Aloud («Приложение») — iOS-приложение, которое читает EPUB-книги вслух с помощью синтеза речи. Продаётся Agents1440 за {PRICE} разовым платежом и даёт пожизненный доступ к Приложению и его будущим обновлениям."),
+     ("Лицензия", "Вы получаете личную непередаваемую лицензию на использование Приложения на своих устройствах. Перепродавать, копировать и дизассемблировать Приложение нельзя."),
+     ("Ваш контент", "Открывайте только те EPUB-файлы, на использование которых у вас есть право. За открываемые книги отвечаете вы. Приложение не предоставляет книги и не снимает и не обходит защиту от копирования."),
+     ("Голоса", "Приложение использует голоса синтеза речи, установленные на устройстве. Их наличие и качество зависят от версии iOS и настроек."),
+     ("Платежи", "Платежи обрабатывает Creem как продавец-посредник. Условия возврата — в Политике возврата."),
+     ("Гарантии и ответственность", "Приложение предоставляется «как есть». В пределах, допустимых законом, мы не отвечаем за косвенные убытки, а наша общая ответственность ограничена уплаченной вами ценой."),
+     ("Изменения и связь", f"Условия могут обновляться; актуальную версию показывает дата выше. Вопросы: {EMAIL}."),
+   ]),
+   "refund": ("Политика возврата", [
+     ("Возврат в течение 14 дней", f"Если EPUB Read Aloud вам не подошло, запросите полный возврат {PRICE} в течение 14 дней после покупки. Объяснять причину не нужно."),
+     ("Как запросить", f"Напишите на {EMAIL} с адреса, указанного при покупке, или укажите номер заказа. Отвечаем в течение 2 рабочих дней."),
+     ("Как вернутся деньги", "Деньги возвращаются на исходный способ оплаты через Creem. Банку может понадобиться 5–10 рабочих дней."),
+     ("После 14 дней", "Более поздние запросы рассматриваем индивидуально, например если Приложение работает не так, как описано, и мы не можем это исправить."),
+   ]),
+  },
  },
 }
 
-CSS = """
-:root{--bg:#f6f4ee;--fg:#1d1d1b;--mut:#5c5d57;--card:#fffdf8;--line:rgba(0,0,0,.12);--acc:#2f78ee;--accfg:#fff}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1c1b19;--fg:#f1efe8;--mut:#a8a7a1;--card:#262522;--line:rgba(255,255,255,.14);--acc:#6aa2ff;--accfg:#10131a}}
-*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-.serif,h1,h2{font-family:"New York",ui-serif,Georgia,"Times New Roman",serif}
-a{color:var(--acc)}
-.wrap{max-width:960px;margin:0 auto;padding:0 20px}
-header{border-bottom:1px solid var(--line)}
-header .wrap{display:flex;gap:20px;align-items:center;flex-wrap:wrap;padding-top:14px;padding-bottom:14px}
-.brand{font-weight:700;color:var(--fg);text-decoration:none;margin-right:auto}
-nav a{color:var(--mut);text-decoration:none;margin-right:16px;font-size:15px}
-nav a:hover{color:var(--fg)}
-.lang{font-size:14px}
-h1{font-size:clamp(32px,6vw,52px);line-height:1.1;margin:56px 0 16px;letter-spacing:-.01em}
-h2{font-size:28px;margin:48px 0 12px}
-.lead{font-size:20px;color:var(--mut);max-width:640px}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;margin:32px 0}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:8px}
-.card h3{margin:0;font-size:22px}.card p{margin:0;color:var(--mut)}
-.plat{font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
-.btns{display:flex;gap:12px;flex-wrap:wrap;margin:20px 0}
-.btn{display:inline-block;padding:12px 20px;border-radius:999px;background:var(--acc);color:var(--accfg);text-decoration:none;font-weight:600;font-size:16px}
-.btn.off{background:transparent;color:var(--mut);border:1px dashed var(--line);cursor:default}
-.btn.ghost{background:transparent;color:var(--acc);border:1px solid var(--acc)}
-.hero{display:flex;gap:28px;align-items:center;flex-wrap:wrap}
-.hero img.icon{width:112px;height:112px;border-radius:25px;box-shadow:0 6px 24px rgba(0,0,0,.18)}
-.feats{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin:16px 0}
-.feat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
-.feat b{display:block;margin-bottom:4px}.feat span{color:var(--mut);font-size:16px}
-.shots{display:flex;gap:16px;overflow-x:auto;padding:8px 0 16px;scroll-snap-type:x mandatory}
-.shots img{height:480px;width:auto;border-radius:22px;border:1px solid var(--line);scroll-snap-align:start}
-.note{color:var(--mut);font-size:15px}
-.stores{margin-top:40px;padding:20px;border:1px dashed var(--line);border-radius:14px}
-footer{margin-top:72px;border-top:1px solid var(--line);padding:24px 0 40px;color:var(--mut);font-size:14px}
-.draft{background:#fff3cd;color:#5c4400;padding:8px 12px;border-radius:8px;display:inline-block;font-size:14px}
+SHOTS = ["02-open-epub-from-files.jpg", "01-read-along-with-illustrations.jpg", "03-speech-settings.jpg"]
+
+EXTRA_CSS = """
+.pricepill{display:inline-flex;align-items:baseline;gap:10px;flex-wrap:wrap;justify-content:center;margin:28px 0 8px;padding:14px 26px;border-radius:999px;background:var(--plate);border:1px solid var(--line);box-shadow:0 1px 1px rgba(0,0,0,.06)}
+.pricepill b{font:700 34px/1 var(--serif)}
+.pricepill span{color:var(--mut);font-size:15px}
+.phones{display:flex;gap:20px;justify-content:center;align-items:flex-end;margin:40px auto 0;padding-bottom:8px}
+.phones img{width:min(30vw,270px);height:auto;border-radius:30px;border:1px solid var(--line);box-shadow:var(--shadow)}
+.phones img:nth-child(2){width:min(32vw,290px);margin-bottom:24px}
+.price-card{max-width:520px;background:var(--tile);border:1px solid var(--line);border-radius:26px;padding:34px;display:flex;flex-direction:column;gap:14px}
+.price-card .amt{font:700 64px/1 var(--serif)}
+.price-card ul{margin:0;padding-left:20px;color:var(--mut)}
+.price-card small{color:var(--mut)}
+.legal{display:flex;flex-wrap:wrap;gap:6px 18px}
+.prose{max-width:720px;margin:0 auto;padding:56px 0 0}
+.prose h1{font-size:clamp(34px,6vw,52px);margin:0 0 8px}
+.prose h2{font-size:22px;margin:32px 0 6px}
+.prose p{color:var(--mut);margin:0}
+.prose .upd{font-size:14px;margin-bottom:8px}
+.home{text-align:center;padding:72px 0 0}
+.home .plat{max-width:560px;margin:40px auto 0;text-align:left}
+@media(max-width:820px){.phones img{width:30vw}}
 """
 
 def e(s): return html.escape(s, quote=True)
 
-def btn(label, url, cls=""):
-    if url:
-        return f'<a class="btn {cls}" href="{e(url)}">{e(label)}</a>'
-    return f'<span class="btn off" aria-disabled="true">{e(label)} · {{soon}}</span>'
-
-def page(lang, name, title, desc, body, site="main"):
+def shell(lang, site, name, title, desc, body):
     t = T[lang]
-    pre = "" if lang == "en" else "../"       # path from this lang's root to site root
-    own = t["prefix"]
-    other = T[t["other"]]
-    other_href = (("ru/" if t["other"] == "ru" else "../") + ("" if name == "index" else name + ".html")) if name != "index" else ("ru/" if t["other"] == "ru" else "../")
-    if name != "index":
-        other_href = ("ru/" if t["other"] == "ru" else "../") + name + ".html"
-    sub = "" if lang == "en" else "ru/"
-    if site == "main":
-        items = [("index.html", 0), (EPUB_DOMAIN + "/" + sub, 1), ("desktop-cleaner.html", 2), ("privacy.html", 3)]
-        base = DOMAIN; brand_href = "index.html"
-    else:
-        items = [(DOMAIN + "/" + sub, 0), ("index.html", 1), ("privacy.html", 3)]
-        base = EPUB_DOMAIN; brand_href = DOMAIN + "/" + sub
-    nav = "".join(f'<a href="{h}">{e(t["nav"][i])}</a>' for h, i in items)
+    base = DOMAIN if site == "main" else EPUB_DOMAIN
+    pre = "" if lang == "en" else "../"
+    sub = t["sub"]
     page_path = "" if name == "index" else f"{name}.html"
-    alt_en = f"{base}/{page_path}"; alt_ru = f"{base}/ru/{page_path}"
-    out = f"""<!doctype html>
-<html lang="{t['lang']}"><head><meta charset="utf-8">
+    other_href = ("ru/" if lang == "en" else "../") + page_path
+    if site == "main":
+        nav = f'<a href="{EPUB_DOMAIN}/{sub}">EPUB Read Aloud</a><a href="{EPUB_DOMAIN}/{sub}#pricing">{e(t["nav_pricing"])}</a><a href="mailto:{EMAIL}">{e(t["nav_support"])}</a>'
+        brand = f"{DOMAIN}/{sub}"
+    else:
+        nav = f'<a href="index.html#features">{e(t["nav_features"])}</a><a href="index.html#pricing">{e(t["nav_pricing"])}</a><a href="mailto:{EMAIL}">{e(t["nav_support"])}</a>'
+        brand = "index.html"
+    legal = "".join(f'<a href="{h}">{e(n)}</a>' for n, h in t["legal"]) + f'<a href="mailto:{EMAIL}">{e(t["contact"])}</a>'
+    return f"""<!doctype html>
+<html lang="{lang}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(title)}</title><meta name="description" content="{e(desc)}">
 <link rel="canonical" href="{base}/{sub}{page_path}">
-<link rel="alternate" hreflang="en" href="{alt_en}"><link rel="alternate" hreflang="ru" href="{alt_ru}">
+<link rel="alternate" hreflang="en" href="{base}/{page_path}"><link rel="alternate" hreflang="ru" href="{base}/ru/{page_path}">
 <link rel="stylesheet" href="{pre}style.css">
 <link rel="icon" href="{pre}assets/epub-icon.png">
 </head><body>
-<header><div class="wrap"><a class="brand" href="{brand_href}">{e(t['brand'])}</a><nav>{nav}</nav>
-<a class="lang" href="{other_href}" hreflang="{t['other']}">{e(t['other_name'])}</a></div></header>
-<main class="wrap">{body.replace('{pre}', pre)}</main>
-<footer><div class="wrap">{e(t['footer'])} · <a href="privacy.html">{e(t['nav'][3])}</a> · {e(t['contact'])}: {e(t['email'])}</div></footer>
+<header class="nav"><div class="wrap nav-in"><a class="brand" href="{brand}"><span class="dot"></span>Agents1440</a>
+<nav>{nav}</nav><a class="lang" href="{other_href}" hreflang="{t['other']}">{e(t['other_name'])}</a></div></header>
+{body.replace('{pre}', pre)}
+<footer class="foot"><div class="wrap"><span>{e(t['footer'])} · <a href="mailto:{EMAIL}">{EMAIL}</a></span><span class="legal">{legal}</span></div></footer>
 </body></html>"""
-    return out.replace("{soon}", e(t["soon"]))
 
-def feats(items):
-    return '<div class="feats">' + "".join(f'<div class="feat"><b>{e(a)}</b><span>{e(b)}</span></div>' for a, b in items) + "</div>"
+def legal_page(lang, key):
+    t = T[lang]
+    title, sections = t["pages"][key]
+    body = f'<main class="wrap prose"><h1>{e(title)}</h1><p class="upd">{e(UPDATED[lang])}</p>' + "".join(
+        f"<h2>{e(h)}</h2><p>{e(p)}</p>" for h, p in sections) + f'<h2>{e(t["contact"])}</h2><p><a href="mailto:{EMAIL}">{EMAIL}</a></p></main>'
+    return title, body
+
+def epub_body(lang):
+    t = T[lang]
+    shots = "".join(f'<img src="{{pre}}assets/{f}" alt="{e(a)}">' for f, a in zip(SHOTS, t["shot_alts"]))
+    def tile(k, cls, demo):
+        h, p = t[k]
+        return f'<article class="tile {cls}"><h3>{e(h)}</h3><p>{e(p)}</p>{demo}</article>'
+    return f"""<section class="hero"><div class="wash" aria-hidden="true"></div><div class="wrap">
+<img class="app-icon" src="{{pre}}assets/epub-icon.png" alt="" width="84" height="84">
+<h1>{t['h1']}</h1><p class="lead">{t['lead']}</p>
+<div class="pricepill"><b>{PRICE}</b><span>{e(t['price_line'])}</span></div>
+<p class="fine">{e(t['fine'])}</p><div class="phones">{shots}</div></div></section>
+<section class="wrap block" id="features"><p class="eyebrow">{e(t['eyebrow'])}</p><h2>{e(t['feat_h'])}</h2><div class="bento">
+{tile('t1','wide','<div class="demo demo-text"><span class="said">There was a table set out under a tree in front of the house, and the</span> <span class="now">March Hare</span> <span class="next">and the Hatter were having tea at it.</span></div>')}
+{tile('t2','','<div class="demo chips"><span>0.8×</span><span>1×</span><span class="on">1.2×</span><span>1.5×</span><span>1.8×</span><span>2×</span></div>')}
+{tile('t3','','<div class="demo resume"><div class="rb"><i style="width:61%"></i></div><small>61%</small></div>')}
+{tile('t4','','<div class="demo flags"><span>English</span><span>Русский</span><span>Deutsch</span><span>Français</span><span>Español</span><span>日本語</span></div>')}
+{tile('t5','wide dark','<div class="demo shelf"><i class="bk b1"></i><i class="bk b2"></i><i class="bk b3"></i><i class="bk b4"></i><i class="bk b5"></i></div>')}
+</div></section>
+<section class="wrap block" id="pricing"><p class="eyebrow">{e(t['p_eyebrow'])}</p><h2>{e(t['p_h'])}</h2>
+<div class="price-card"><div class="amt">{PRICE}</div><b>{e(t['price_line'])}</b>
+<ul>{''.join(f'<li>{e(x)}</li>' for x in t['p_li'])}<li>{e(t['p_refund'])} <a href="refund.html">{e(t['p_refund_link'])}</a></li></ul>
+<small>{e(t['p_note'])}</small></div></section>"""
+
+def home_body(lang):
+    t = T[lang]
+    return f"""<main class="wrap home"><h1>{e(t['home_h'])}</h1><p class="lead">{e(t['home_p'])}</p>
+<article class="plat"><h3>{e(t['card_name'])}</h3><p>{e(t['card_p'])}</p><b>{e(t['card_price'])}</b>
+<a class="btn primary" href="{EPUB_DOMAIN}/{t['sub']}">{e(t['learn'])}</a></article></main>"""
 
 def build(lang, site):
     t = T[lang]
-    root = OUT / site
-    d = root / ("" if lang == "en" else "ru"); d.mkdir(parents=True, exist_ok=True)
-    sub = "" if lang == "en" else "ru/"
-    title_sfx = " — Agents1440"
-    pv = f"""<h1>{e(t['privacy_h'])}</h1><p><span class="draft">{e(t['privacy_draft'])}</span></p>
-{''.join(f'<p>{e(p)}</p>' for p in t['privacy_body'])}"""
-    (d / "privacy.html").write_text(page(lang, "privacy", t["privacy_h"] + title_sfx, t["privacy_h"], pv, site))
+    d = OUT / site / ("" if lang == "en" else "ru"); d.mkdir(parents=True, exist_ok=True)
+    for key in ("privacy", "terms", "refund"):
+        title, body = legal_page(lang, key)
+        (d / f"{key}.html").write_text(shell(lang, site, key, f"{title} — Agents1440", title, body))
     if site == "main":
-        home = f"""<h1>{e(t['home_h'])}</h1><p class="lead">{e(t['home_p'])}</p>
-<div class="cards">
-<div class="card"><span class="plat">{e(t['epub_plat'])}</span><h3>{e(t['epub_name'])}</h3><p>{e(t['epub_card'])}</p>
-<div class="btns"><a class="btn" href="{EPUB_DOMAIN}/{sub}">{e(t['learn'])}</a></div></div>
-<div class="card"><span class="plat">{e(t['cleaner_plat'])}</span><h3>{e(t['cleaner_name'])}</h3><p>{e(t['cleaner_card'])}</p>
-<div class="btns"><a class="btn" href="desktop-cleaner.html">{e(t['learn'])}</a></div></div></div>"""
-        (d / "index.html").write_text(page(lang, "index", t["home_title"], t["home_p"], home, site))
-        cl = f"""<h1>{e(t['cleaner_name'])}</h1><p class="lead">{e(t['cleaner_tag'])}</p>
-<div class="btns">{btn(t['buy_cleaner'], LINKS['cleaner_mac'])}</div>
-<h2>{e(t['cleaner_h2'])}</h2>{''.join(f'<p>{e(p)}</p>' for p in t['cleaner_body'])}
-<h2>{e(t['cleaner_feats_h'])}</h2>{feats(t['cleaner_feats'])}<p class="note">{e(t['cleaner_note'])}</p>"""
-        (d / "desktop-cleaner.html").write_text(page(lang, "desktop-cleaner", t['cleaner_name'] + title_sfx, t["cleaner_tag"], cl, site))
+        (d / "index.html").write_text(shell(lang, site, "index", t["home_title"], t["home_p"], home_body(lang)))
     else:
-        shots = "".join(f'<img src="{{pre}}assets/{f}" alt="" loading="lazy">' for f in
-                        ["01-read-along-with-illustrations.jpg", "02-open-epub-from-files.jpg", "03-speech-settings.jpg"])
-        epub = f"""<div class="hero"><img class="icon" src="{{pre}}assets/epub-icon.png" alt="">
-<div><h1 style="margin-top:0">{e(t['epub_name'])}</h1><p class="lead">{e(t['epub_tag'])}</p></div></div>
-<div class="btns">{btn(t['dl_mac'], LINKS['epub_mac'])}{btn(t['dl_android'], LINKS['epub_android'])}</div>
-<h2>{e(t['epub_h2'])}</h2>{''.join(f'<p>{e(p)}</p>' for p in t['epub_body'])}
-<h2>{e(t['epub_feats_h'])}</h2>{feats(t['epub_feats'])}
-<h2>{e(t['shots_h'])}</h2><div class="shots">{shots}</div>
-<div class="stores"><b>{e(t['stores_h'])}</b><p class="note">{e(t['stores_p'])}</p>
-<div class="btns">{btn(t['appstore'], LINKS['epub_appstore'], 'ghost')}{btn(t['play'], LINKS['epub_play'], 'ghost')}</div></div>"""
-        (d / "index.html").write_text(page(lang, "index", t['epub_name'] + title_sfx, t["epub_tag"], epub, site))
+        (d / "index.html").write_text(shell(lang, site, "index", t["epub_title"], t["epub_desc"], epub_body(lang)))
 
 if OUT.exists(): shutil.rmtree(OUT)
 OUT.mkdir()
+css = (ROOT / "mockups" / "shared.css").read_text() + EXTRA_CSS
 for site in ("main", "epub"):
-    shutil.copytree(pathlib.Path(__file__).parent / "assets", OUT / site / "assets")
-    (OUT / site).mkdir(exist_ok=True)
-    (OUT / site / "style.css").write_text(CSS)
+    (OUT / site / "assets").mkdir(parents=True)
+    for f in ["epub-icon.png"] + SHOTS:
+        shutil.copy(ROOT / "assets" / f, OUT / site / "assets" / f)
+    (OUT / site / "style.css").write_text(css)
     for l in T: build(l, site)
 print("built", OUT)
