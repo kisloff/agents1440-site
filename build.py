@@ -11,7 +11,7 @@ ROOT = pathlib.Path(__file__).parent
 OUT = ROOT / "dist"
 DOMAIN = "https://agents1440.com"
 EPUB_DOMAIN = "https://epub-read-aloud.agents1440.com"
-EMAIL = "support@agents1440.com"   # must match Support Email in the Creem profile
+EMAIL = "kirill.kiselev@agents1440.com"   # must match Support Email in the Creem profile
 PRICE = "$4.99"
 UPDATED = {"en": "Last updated: December 5, 2026", "ru": "Обновлено: 5 декабря 2026 г."}
 
