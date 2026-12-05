@@ -242,7 +242,7 @@ def build(lang, site):
         (d / "desktop-cleaner.html").write_text(page(lang, "desktop-cleaner", t['cleaner_name'] + title_sfx, t["cleaner_tag"], cl, site))
     else:
         shots = "".join(f'<img src="{{pre}}assets/{f}" alt="" loading="lazy">' for f in
-                        ["01-listen-epub-books.jpg", "02-choose-app-language.jpg", "03-adjust-listening-pace.jpg"])
+                        ["01-read-along-with-illustrations.jpg", "02-open-epub-from-files.jpg", "03-speech-settings.jpg"])
         epub = f"""<div class="hero"><img class="icon" src="{{pre}}assets/epub-icon.png" alt="">
 <div><h1 style="margin-top:0">{e(t['epub_name'])}</h1><p class="lead">{e(t['epub_tag'])}</p></div></div>
 <div class="btns">{btn(t['dl_mac'], LINKS['epub_mac'])}{btn(t['dl_android'], LINKS['epub_android'])}</div>
