@@ -16,6 +16,7 @@ PRICE = "$4.99"
 UPDATED = {"en": "Last updated: December 5, 2026", "ru": "Обновлено: 5 декабря 2026 г."}
 
 # No download / store buttons: nothing can be downloaded yet.
+LANGS = ("en",)   # Russian is temporarily off; add "ru" back to publish it
 
 T = {
  "en": {
@@ -175,18 +176,18 @@ def shell(lang, site, name, title, desc, body):
     else:
         nav = f'<a href="index.html#features">{e(t["nav_features"])}</a><a href="index.html#pricing">{e(t["nav_pricing"])}</a><a href="mailto:{EMAIL}">{e(t["nav_support"])}</a>'
         brand = "index.html"
+    switch = f'<a class="lang" href="{other_href}" hreflang="{t["other"]}">{e(t["other_name"])}</a>' if t["other"] in LANGS else ""
     legal = "".join(f'<a href="{h}">{e(n)}</a>' for n, h in t["legal"]) + f'<a href="mailto:{EMAIL}">{e(t["contact"])}</a>'
     return f"""<!doctype html>
 <html lang="{lang}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(title)}</title><meta name="description" content="{e(desc)}">
 <link rel="canonical" href="{base}/{sub}{page_path}">
-<link rel="alternate" hreflang="en" href="{base}/{page_path}"><link rel="alternate" hreflang="ru" href="{base}/ru/{page_path}">
 <link rel="stylesheet" href="{pre}style.css">
 <link rel="icon" href="{pre}assets/epub-icon.png">
 </head><body>
 <header class="nav"><div class="wrap nav-in"><a class="brand" href="{brand}"><img class="logo" src="{pre}assets/agents1440.png" alt="" width="28" height="28">Agents1440</a>
-<nav>{nav}</nav><a class="lang" href="{other_href}" hreflang="{t['other']}">{e(t['other_name'])}</a></div></header>
+<nav>{nav}</nav>{switch}</div></header>
 {body.replace('{pre}', pre)}
 <footer class="foot"><div class="wrap"><span>{e(t['footer'])} · <a href="mailto:{EMAIL}">{EMAIL}</a></span><span class="legal">{legal}</span></div></footer>
 </body></html>"""
@@ -249,5 +250,5 @@ for site in ("main", "epub"):
     for f in ["epub-icon.png", "agents1440.png"] + SHOTS:
         shutil.copy(ROOT / "assets" / f, OUT / site / "assets" / f)
     (OUT / site / "style.css").write_text(css)
-    for l in T: build(l, site)
+    for l in LANGS: build(l, site)
 print("built", OUT)

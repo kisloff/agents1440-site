@@ -29,7 +29,7 @@ def convert(text, lang):
     return re.sub(r'(%s/(?:ru/)?)(%s)\.html' % (re.escape(SITE), "|".join(PAGES)), r"\1\2/", text)
 
 urls = []
-for lang, folder in (("en", SRC), ("ru", SRC / "ru")):
+for lang, folder in [(l, SRC / l if l != "en" else SRC) for l in ("en", "ru") if l == "en" or (SRC / l).exists()]:
     prefix = OUT if lang == "en" else OUT / "ru"
     for page in folder.glob("*.html"):
         dest = prefix / "index.html" if page.stem == "index" else prefix / page.stem / "index.html"
