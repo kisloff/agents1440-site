@@ -151,7 +151,8 @@ EXTRA_CSS = """
 .prose{max-width:720px;margin:0 auto;padding:56px 0 0}
 .prose h1{font-size:clamp(34px,6vw,52px);margin:0 0 8px}
 .prose h2{font-size:22px;margin:32px 0 6px}
-.prose p{color:var(--mut);margin:0}
+.prose section{margin:0}.prose ul{color:var(--mut);padding-left:20px}.prose li{margin:6px 0}
+.prose p{color:var(--mut);margin:0 0 10px}
 .prose .upd{font-size:14px;margin-bottom:8px}
 .home{text-align:center;padding:72px 0 0}
 .home .plat{max-width:560px;margin:40px auto 0;text-align:left}
@@ -192,6 +193,9 @@ def shell(lang, site, name, title, desc, body):
 def legal_page(lang, key):
     t = T[lang]
     title, sections = t["pages"][key]
+    if key == "privacy":   # the real policy text lives in content/
+        policy = (ROOT / "content" / f"privacy-policy.{lang}.html").read_text()
+        return title, (f'<main class="wrap prose"><h1>{e(title)}</h1><p class="upd">{e(UPDATED[lang])}</p>{policy}</main>')
     body = f'<main class="wrap prose"><h1>{e(title)}</h1><p class="upd">{e(UPDATED[lang])}</p>' + "".join(
         f"<h2>{e(h)}</h2><p>{e(p)}</p>" for h, p in sections) + f'<h2>{e(t["contact"])}</h2><p><a href="mailto:{EMAIL}">{EMAIL}</a></p></main>'
     return title, body
