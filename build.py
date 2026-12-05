@@ -22,7 +22,7 @@ T = {
  "en": {
   "lang": "en", "other": "ru", "other_name": "RU", "sub": "",
   "nav_features": "Features", "nav_pricing": "Pricing", "nav_support": "Support", "nav_apps": "Apps",
-  "legal": [("Privacy Policy", "privacy.html"), ("Terms of Service", "terms.html"), ("Refund Policy", "refund.html")],
+  "legal": [("Support", "support.html"), ("Privacy Policy", "privacy.html"), ("Terms of Service", "terms.html"), ("Refund Policy", "refund.html")],
   "contact": "Contact",
   "home_title": "Agents1440 — EPUB Read Aloud for iPhone",
   "home_h": "Small, quiet apps that do one job well.",
@@ -68,6 +68,14 @@ T = {
      ("Warranty and liability", "The App is provided \"as is\". To the extent permitted by law, we are not liable for indirect or consequential losses, and our total liability is limited to the price you paid."),
      ("Changes and contact", f"We may update these terms; the date above shows the latest version. Questions: {EMAIL}."),
    ]),
+   "support": ("Support", [
+     ("Contact us", f"Write to {EMAIL}. We reply within 2 business days. Please include your iPhone model, iOS version and the app version (Settings in the app, bottom of the screen)."),
+     ("Opening a book", "Tap Open EPUB and choose a file in the Files app. Only EPUB files are supported. Books you opened before appear under Recent Books and in the Library."),
+     ("No sound or the wrong voice", "The app uses the voices installed on your iPhone. Choose the book language and voice in Speech settings, and add enhanced voices in iOS Settings → Accessibility → Spoken Content → Voices. Check that the silent switch and volume are not muting playback."),
+     ("Lost your place", "The app remembers your position in every book. Use the 10-second buttons to rewind or skip, or pick a chapter from the chapter menu."),
+     ("Purchase and refunds", f"The app costs {PRICE}, one time, for lifetime access. To ask for a refund within 14 days, email us; details are in the Refund Policy."),
+     ("Your data", "Your books stay on your iPhone. See the Privacy Policy for what analytics are collected."),
+   ]),
    "refund": ("Refund Policy", [
      ("14-day refund", f"If EPUB Read Aloud is not right for you, ask for a full refund of the {PRICE} within 14 days of purchase. No explanation needed."),
      ("How to ask", f"Email {EMAIL} from the address you used to buy, or include your order number. We reply within 2 business days."),
@@ -79,7 +87,7 @@ T = {
  "ru": {
   "lang": "ru", "other": "en", "other_name": "EN", "sub": "ru/",
   "nav_features": "Возможности", "nav_pricing": "Цена", "nav_support": "Поддержка", "nav_apps": "Приложения",
-  "legal": [("Политика конфиденциальности", "privacy.html"), ("Условия использования", "terms.html"), ("Политика возврата", "refund.html")],
+  "legal": [("Поддержка", "support.html"), ("Политика конфиденциальности", "privacy.html"), ("Условия использования", "terms.html"), ("Политика возврата", "refund.html")],
   "contact": "Связаться",
   "home_title": "Agents1440 — EPUB Read Aloud для iPhone",
   "home_h": "Небольшие тихие приложения, которые хорошо делают одно дело.",
@@ -124,6 +132,9 @@ T = {
      ("Платежи", "Платежи обрабатывает Creem как продавец-посредник. Условия возврата — в Политике возврата."),
      ("Гарантии и ответственность", "Приложение предоставляется «как есть». В пределах, допустимых законом, мы не отвечаем за косвенные убытки, а наша общая ответственность ограничена уплаченной вами ценой."),
      ("Изменения и связь", f"Условия могут обновляться; актуальную версию показывает дата выше. Вопросы: {EMAIL}."),
+   ]),
+   "support": ("Поддержка", [
+     ("Связаться", f"Пишите на {EMAIL}. Отвечаем в течение 2 рабочих дней. Укажите модель iPhone, версию iOS и версию приложения."),
    ]),
    "refund": ("Политика возврата", [
      ("Возврат в течение 14 дней", f"Если EPUB Read Aloud вам не подошло, запросите полный возврат {PRICE} в течение 14 дней после покупки. Объяснять причину не нужно."),
@@ -171,10 +182,10 @@ def shell(lang, site, name, title, desc, body):
     page_path = "" if name == "index" else f"{name}.html"
     other_href = ("ru/" if lang == "en" else "../") + page_path
     if site == "main":
-        nav = f'<a href="{EPUB_DOMAIN}/{sub}">EPUB Read Aloud</a><a href="{EPUB_DOMAIN}/{sub}#pricing">{e(t["nav_pricing"])}</a><a href="mailto:{EMAIL}">{e(t["nav_support"])}</a>'
+        nav = f'<a href="{EPUB_DOMAIN}/{sub}">EPUB Read Aloud</a><a href="{EPUB_DOMAIN}/{sub}#pricing">{e(t["nav_pricing"])}</a><a href="support.html">{e(t["nav_support"])}</a>'
         brand = f"{DOMAIN}/{sub}"
     else:
-        nav = f'<a href="index.html#features">{e(t["nav_features"])}</a><a href="index.html#pricing">{e(t["nav_pricing"])}</a><a href="mailto:{EMAIL}">{e(t["nav_support"])}</a>'
+        nav = f'<a href="index.html#features">{e(t["nav_features"])}</a><a href="index.html#pricing">{e(t["nav_pricing"])}</a><a href="support.html">{e(t["nav_support"])}</a>'
         brand = "index.html"
     switch = f'<a class="lang" href="{other_href}" hreflang="{t["other"]}">{e(t["other_name"])}</a>' if t["other"] in LANGS else ""
     legal = "".join(f'<a href="{h}">{e(n)}</a>' for n, h in t["legal"]) + f'<a href="mailto:{EMAIL}">{e(t["contact"])}</a>'
@@ -234,7 +245,7 @@ def home_body(lang):
 def build(lang, site):
     t = T[lang]
     d = OUT / site / ("" if lang == "en" else "ru"); d.mkdir(parents=True, exist_ok=True)
-    for key in ("privacy", "terms", "refund"):
+    for key in ("support", "privacy", "terms", "refund"):
         title, body = legal_page(lang, key)
         (d / f"{key}.html").write_text(shell(lang, site, key, f"{title} — Agents1440", title, body))
     if site == "main":

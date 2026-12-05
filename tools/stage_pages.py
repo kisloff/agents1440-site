@@ -7,7 +7,7 @@ import pathlib, re, shutil, sys
 SRC = pathlib.Path(__file__).resolve().parent.parent / "dist" / "epub"
 OUT = pathlib.Path(sys.argv[1])
 SITE = "https://epub-read-aloud.agents1440.com"
-PAGES = ("privacy", "terms", "refund")
+PAGES = ("support", "privacy", "terms", "refund")
 
 def link(value, lang):
     base = "/ru/" if lang == "ru" else "/"
