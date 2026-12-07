@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://agents1440.com/sitemap.xml
