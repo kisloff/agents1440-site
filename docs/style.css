@@ -80,3 +80,12 @@ h1,h2{font-family:var(--serif);font-weight:700}
 .prose .upd{margin-top:10px;font-size:14px}
 .prose strong,.prose a{color:var(--fg)}
 .prose a{overflow-wrap:anywhere}
+
+.hero h1,.prose h1{text-wrap:balance}
+/* the card's text and screenshot are stacked: no empty band between them */
+@media(max-width:860px){.featured .shot{padding-top:8px;height:472px}}
+@media(max-width:560px){
+  .featured .price span{display:block}
+  .featured .btn{width:100%;min-height:52px;justify-content:center}
+  .foot .links{display:grid;grid-template-columns:1fr 1fr;width:100%}
+}
