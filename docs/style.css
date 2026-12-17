@@ -89,3 +89,7 @@ h1,h2{font-family:var(--serif);font-weight:700}
   .featured .btn{width:100%;min-height:52px;justify-content:center}
   .foot .links{display:grid;grid-template-columns:1fr 1fr;width:100%}
 }
+
+/* about page */
+.prose .lead{margin-top:18px;font-size:19px}
+.prose .btn{margin-top:8px;color:var(--bg)}
