@@ -24,17 +24,17 @@ T = {
   "nav_features": "Features", "nav_pricing": "Pricing", "nav_support": "Support", "nav_apps": "Apps",
   "legal": [("Support", "support.html"), ("Privacy Policy", "privacy.html"), ("Terms of Service", "terms.html"), ("Refund Policy", "refund.html")],
   "contact": "Contact",
-  "home_title": "Agents1440 — EPUB Read Aloud for iPhone",
+  "home_title": "Agents1440 — PDF & EPUB Read Aloud for iPhone",
   "home_h": "Small, quiet apps that do one job well.",
   "home_p": "Listen to your own books. No accounts, no subscriptions, no clutter.",
-  "card_name": "EPUB Read Aloud",
+  "card_name": "PDF & EPUB Read Aloud",
   "card_p": "An iOS app that reads your own EPUB books aloud with text-to-speech, showing the page text and the book's illustrations in sync with the voice.",
   "card_price": f"{PRICE} · One-time payment · Lifetime access",
   "learn": "Learn more",
-  "epub_title": "EPUB Read Aloud — iPhone EPUB reader with text-to-speech",
-  "epub_desc": f"EPUB Read Aloud is an iOS app that reads your own EPUB books aloud with text-to-speech, with page text and illustrations shown in sync. {PRICE}, one-time payment.",
+  "epub_title": "PDF & EPUB Read Aloud — iPhone EPUB reader with text-to-speech",
+  "epub_desc": f"PDF & EPUB Read Aloud is an iOS app that reads your own EPUB books aloud with text-to-speech, with page text and illustrations shown in sync. {PRICE}, one-time payment.",
   "h1": "Your EPUB books,<br>read aloud.",
-  "lead": "<b>EPUB Read Aloud</b> is an iOS app that reads your own EPUB books out loud with text-to-speech, while showing the matching page text and the book's own illustrations in sync with the voice.",
+  "lead": "<b>PDF &amp; EPUB Read Aloud</b> is an iOS app that reads your own EPUB books out loud with text-to-speech, while showing the matching page text and the book's own illustrations in sync with the voice.",
   "price_line": "One-time payment · Lifetime access",
   "fine": "For iPhone · No subscription · No account",
   "shot_alts": ["Opening an EPUB from Files, with recent books",
@@ -53,14 +53,14 @@ T = {
   "footer": "© 2026 Agents1440",
   "pages": {
    "privacy": ("Privacy Policy", [
-     ("Your books", "EPUB files you open in EPUB Read Aloud are stored on your iPhone. The app does not upload your books, your library or your reading position to our servers."),
+     ("Your books", "EPUB files you open in PDF & EPUB Read Aloud are stored on your iPhone. The app does not upload your books, your library or your reading position to our servers."),
      ("Usage statistics", "The app may collect anonymous usage statistics (for example, which screens are opened) to help us improve it. This never includes the content of your books, and we do not sell this data."),
      ("Purchases", f"The {PRICE} purchase is processed by Creem, our merchant of record. Creem collects your name, email address and payment details to take payment and send you a receipt. We do not see or store your card details."),
      ("This website", "This website does not use advertising trackers and does not ask you to create an account."),
      ("Contact", f"Questions about your data? Write to {EMAIL}."),
    ]),
    "terms": ("Terms of Service", [
-     ("The product", f"EPUB Read Aloud (\"the App\") is an iOS app that reads EPUB books aloud using text-to-speech. It is sold by Agents1440 for {PRICE} as a one-time payment that gives you lifetime access to the App and its future updates."),
+     ("The product", f"PDF & EPUB Read Aloud (\"the App\") is an iOS app that reads EPUB books aloud using text-to-speech. It is sold by Agents1440 for {PRICE} as a one-time payment that gives you lifetime access to the App and its future updates."),
      ("Licence", "You get a personal, non-transferable licence to use the App on your own devices. You may not resell, copy or reverse engineer the App."),
      ("Your content", "You may open only EPUB files that you have the right to use. You are responsible for the books you open. The App does not provide books and does not remove or bypass copy protection."),
      ("Speech voices", "The App uses the text-to-speech voices installed on your device. Voice availability and quality depend on your iOS version and settings."),
@@ -77,7 +77,7 @@ T = {
      ("Your data", "Your books stay on your iPhone. See the Privacy Policy for what analytics are collected."),
    ]),
    "refund": ("Refund Policy", [
-     ("14-day refund", f"If EPUB Read Aloud is not right for you, ask for a full refund of the {PRICE} within 14 days of purchase. No explanation needed."),
+     ("14-day refund", f"If PDF & EPUB Read Aloud is not right for you, ask for a full refund of the {PRICE} within 14 days of purchase. No explanation needed."),
      ("How to ask", f"Email {EMAIL} from the address you used to buy, or include your order number. We reply within 2 business days."),
      ("How you get the money", "Refunds go back to the original payment method through Creem. Banks may take 5–10 business days to show it."),
      ("After 14 days", "Later requests are considered case by case, for example if the App does not work as described and we cannot fix it."),
@@ -89,17 +89,17 @@ T = {
   "nav_features": "Возможности", "nav_pricing": "Цена", "nav_support": "Поддержка", "nav_apps": "Приложения",
   "legal": [("Поддержка", "support.html"), ("Политика конфиденциальности", "privacy.html"), ("Условия использования", "terms.html"), ("Политика возврата", "refund.html")],
   "contact": "Связаться",
-  "home_title": "Agents1440 — EPUB Read Aloud для iPhone",
+  "home_title": "Agents1440 — PDF & EPUB Read Aloud для iPhone",
   "home_h": "Небольшие тихие приложения, которые хорошо делают одно дело.",
   "home_p": "Слушайте свои книги. Без аккаунтов, подписок и лишнего шума.",
-  "card_name": "EPUB Read Aloud",
+  "card_name": "PDF & EPUB Read Aloud",
   "card_p": "iOS-приложение, которое читает ваши EPUB-книги вслух (TTS) и показывает текст страницы и иллюстрации книги синхронно с голосом.",
   "card_price": f"{PRICE} · Разовый платёж · Доступ навсегда",
   "learn": "Подробнее",
-  "epub_title": "EPUB Read Aloud — читалка EPUB для iPhone с озвучкой текста",
-  "epub_desc": f"EPUB Read Aloud — iOS-приложение, которое читает ваши EPUB-книги вслух; текст страницы и иллюстрации показываются синхронно. {PRICE}, разовый платёж.",
+  "epub_title": "PDF & EPUB Read Aloud — читалка EPUB для iPhone с озвучкой текста",
+  "epub_desc": f"PDF & EPUB Read Aloud — iOS-приложение, которое читает ваши EPUB-книги вслух; текст страницы и иллюстрации показываются синхронно. {PRICE}, разовый платёж.",
   "h1": "Ваши EPUB-книги —<br>вслух.",
-  "lead": "<b>EPUB Read Aloud</b> — iOS-приложение, которое читает ваши EPUB-книги вслух (text-to-speech) и показывает текст страницы и иллюстрации книги синхронно с голосом.",
+  "lead": "<b>PDF &amp; EPUB Read Aloud</b> — iOS-приложение, которое читает ваши EPUB-книги вслух (text-to-speech) и показывает текст страницы и иллюстрации книги синхронно с голосом.",
   "price_line": "Разовый платёж · Доступ навсегда",
   "fine": "Для iPhone · Без подписки · Без аккаунта",
   "shot_alts": ["Открытие EPUB из «Файлов», недавние книги",
@@ -118,14 +118,14 @@ T = {
   "footer": "© 2026 Agents1440",
   "pages": {
    "privacy": ("Политика конфиденциальности", [
-     ("Ваши книги", "EPUB-файлы, которые вы открываете в EPUB Read Aloud, хранятся на вашем iPhone. Приложение не загружает книги, библиотеку и позицию чтения на наши серверы."),
+     ("Ваши книги", "EPUB-файлы, которые вы открываете в PDF & EPUB Read Aloud, хранятся на вашем iPhone. Приложение не загружает книги, библиотеку и позицию чтения на наши серверы."),
      ("Статистика использования", "Приложение может собирать анонимную статистику использования (например, какие экраны открывались), чтобы мы могли его улучшать. Содержимое ваших книг в неё не входит, и мы не продаём эти данные."),
      ("Покупки", f"Покупку за {PRICE} обрабатывает Creem — наш продавец-посредник. Creem получает ваше имя, email и платёжные данные, чтобы принять платёж и выслать чек. Данные карты мы не видим и не храним."),
      ("Этот сайт", "Сайт не использует рекламные трекеры и не просит создавать аккаунт."),
      ("Связь", f"Вопросы о ваших данных — пишите на {EMAIL}."),
    ]),
    "terms": ("Условия использования", [
-     ("Продукт", f"EPUB Read Aloud («Приложение») — iOS-приложение, которое читает EPUB-книги вслух с помощью синтеза речи. Продаётся Agents1440 за {PRICE} разовым платежом и даёт пожизненный доступ к Приложению и его будущим обновлениям."),
+     ("Продукт", f"PDF & EPUB Read Aloud («Приложение») — iOS-приложение, которое читает EPUB-книги вслух с помощью синтеза речи. Продаётся Agents1440 за {PRICE} разовым платежом и даёт пожизненный доступ к Приложению и его будущим обновлениям."),
      ("Лицензия", "Вы получаете личную непередаваемую лицензию на использование Приложения на своих устройствах. Перепродавать, копировать и дизассемблировать Приложение нельзя."),
      ("Ваш контент", "Открывайте только те EPUB-файлы, на использование которых у вас есть право. За открываемые книги отвечаете вы. Приложение не предоставляет книги и не снимает и не обходит защиту от копирования."),
      ("Голоса", "Приложение использует голоса синтеза речи, установленные на устройстве. Их наличие и качество зависят от версии iOS и настроек."),
@@ -137,7 +137,7 @@ T = {
      ("Связаться", f"Пишите на {EMAIL}. Отвечаем в течение 2 рабочих дней. Укажите модель iPhone, версию iOS и версию приложения."),
    ]),
    "refund": ("Политика возврата", [
-     ("Возврат в течение 14 дней", f"Если EPUB Read Aloud вам не подошло, запросите полный возврат {PRICE} в течение 14 дней после покупки. Объяснять причину не нужно."),
+     ("Возврат в течение 14 дней", f"Если PDF & EPUB Read Aloud вам не подошло, запросите полный возврат {PRICE} в течение 14 дней после покупки. Объяснять причину не нужно."),
      ("Как запросить", f"Напишите на {EMAIL} с адреса, указанного при покупке, или укажите номер заказа. Отвечаем в течение 2 рабочих дней."),
      ("Как вернутся деньги", "Деньги возвращаются на исходный способ оплаты через Creem. Банку может понадобиться 5–10 рабочих дней."),
      ("После 14 дней", "Более поздние запросы рассматриваем индивидуально, например если Приложение работает не так, как описано, и мы не можем это исправить."),
@@ -182,7 +182,7 @@ def shell(lang, site, name, title, desc, body):
     page_path = "" if name == "index" else f"{name}.html"
     other_href = ("ru/" if lang == "en" else "../") + page_path
     if site == "main":
-        nav = f'<a href="{EPUB_DOMAIN}/{sub}">EPUB Read Aloud</a><a href="{EPUB_DOMAIN}/{sub}#pricing">{e(t["nav_pricing"])}</a><a href="support.html">{e(t["nav_support"])}</a>'
+        nav = f'<a href="{EPUB_DOMAIN}/{sub}">PDF &amp; EPUB Read Aloud</a><a href="{EPUB_DOMAIN}/{sub}#pricing">{e(t["nav_pricing"])}</a><a href="support.html">{e(t["nav_support"])}</a>'
         brand = f"{DOMAIN}/{sub}"
     else:
         nav = f'<a href="index.html#features">{e(t["nav_features"])}</a><a href="index.html#pricing">{e(t["nav_pricing"])}</a><a href="support.html">{e(t["nav_support"])}</a>'
